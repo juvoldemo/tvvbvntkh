@@ -37,7 +37,7 @@ export default function BanDinhArrivals({ reports, active }: { reports: BanDinhR
       animationDelay: `${arrival.delay}s`,
       "--arrival-drift": `${arrival.lane % 2 ? -4 : 4}vw`,
     } as CSSProperties} onAnimationEnd={() => setArrivals(current => current.filter(item => item.id !== arrival.id))}>
-      <ArrivalAvatar row={arrival.row} /><span className="ban-dinh-arrival-text">{arrival.row.advisorName} - {arrival.row.groupName || "Chưa có nhóm"} - {validBanDinhRegistration(arrival.row) ? <>{arrival.row.revenueTarget.toLocaleString("vi-VN")} triệu - Hạng {arrival.row.starRank} Sao Việt 2027</> : <>{arrival.row.consultations.toLocaleString("vi-VN")} cuộc tư vấn - {arrival.row.contracts.toLocaleString("vi-VN")} hợp đồng KTM</>}</span>
+      <ArrivalAvatar row={arrival.row} /><span className="ban-dinh-arrival-text"><span className="ban-dinh-arrival-line">{arrival.row.advisorName} - {arrival.row.groupName || "Chưa có nhóm"}</span><span className="ban-dinh-arrival-line">{validBanDinhRegistration(arrival.row) ? <>{arrival.row.revenueTarget.toLocaleString("vi-VN")} triệu - Hạng Sao Việt {arrival.row.starRank} 2027</> : <>{arrival.row.consultations.toLocaleString("vi-VN")} cuộc tư vấn - {arrival.row.contracts.toLocaleString("vi-VN")} hợp đồng KTM</>}</span></span>
     </div>)}
   </div>;
 }
