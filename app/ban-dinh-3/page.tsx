@@ -1,13 +1,13 @@
 "use client";
 import { FormEvent, useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft, Award, Crown, Diamond, Check } from "lucide-react";
 import "./ban-dinh-form.css";
-import { BanDinhSession, validBanDinhCounts } from "@/lib/ban-dinh";
+import { BanDinhSession, BanDinhRank, BanDinhRegistration, banDinhRanks, validBanDinhRegistration } from "@/lib/ban-dinh";
 
 export default function BanDinhPage() {
-  const [consultations, setConsultations] = useState("");
-  const [contracts, setContracts] = useState("");
+  const [revenueTarget, setRevenueTarget] = useState("");
+  const [starRank, setStarRank] = useState<BanDinhRank | "">("");
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -16,6 +16,11 @@ export default function BanDinhPage() {
   const [blocked, setBlocked] = useState(false);
   const [session, setSession] = useState<BanDinhSession | null>(null);
   const round = useRef<string | null>(null);
+  const congratulationsDialog = useRef<HTMLDialogElement>(null);
+  const [congratulations, setCongratulations] = useState<(BanDinhRegistration & { name: string }) | null>(null);
+  useEffect(() => {
+    if (congratulations) congratulationsDialog.current?.showModal();
+  }, [congratulations]);
   async function load() {
     setLoading(true); setError(""); setBlocked(false);
     try {
@@ -26,9 +31,9 @@ export default function BanDinhPage() {
       round.current = result.session?.reportPrefix || "latest";
       setSubmitted(Boolean(result.entry));
       if (result.entry) {
-        if (!validBanDinhCounts(result.entry)) throw new Error("Số liệu đã lưu không hợp lệ.");
-        setConsultations(String(result.entry.consultations)); setContracts(String(result.entry.contracts));
-      } else { setConsultations(""); setContracts(""); }
+        if (!validBanDinhRegistration(result.entry)) throw new Error("Bạn đã gửi theo mẫu cũ. Vui lòng chờ quản trị viên mở đợt đăng ký mới.");
+        setRevenueTarget(String(result.entry.revenueTarget)); setStarRank(result.entry.starRank);
+      } else { setRevenueTarget(""); setStarRank(""); }
     } catch (e) { setError((e as Error).message); }
     finally { setLoading(false); }
   }
@@ -61,8 +66,8 @@ export default function BanDinhPage() {
   async function save(event: FormEvent) {
     event.preventDefault();
     if (busy || submitted || !session?.running) return;
-    const value = { consultations: Number(consultations), contracts: Number(contracts) };
-    if (!consultations.trim() || !contracts.trim() || !validBanDinhCounts(value)) { setNotice("Vui lòng nhập số nguyên không âm cho cả hai nội dung."); return; }
+    const value = { revenueTarget: Number(revenueTarget), starRank };
+    if (!revenueTarget.trim() || !validBanDinhRegistration(value)) { setNotice("Vui lòng nhập mục tiêu doanh thu là số nguyên không âm và chọn hạng Sao Việt 2027."); return; }
     setBusy(true); setNotice("");
     try {
       const r = await fetch("/api/ban-dinh", { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(value) });
@@ -74,6 +79,7 @@ export default function BanDinhPage() {
         throw new Error(result.error || "Không lưu được số liệu.");
       }
       setSubmitted(true); setNotice("");
+      setCongratulations({ ...value, starRank: value.starRank as BanDinhRank, name: result.advisorName || "bạn" });
     } catch (e) { setNotice((e as Error).message); }
     finally { setBusy(false); }
   }
@@ -82,12 +88,18 @@ export default function BanDinhPage() {
       {loading ? <p role="status">Đang tải số liệu...</p> : error ? <><p role="alert">{error}</p>{blocked ? <Link href="/">Về trang chủ / Đăng nhập</Link> : <button onClick={() => void load()}>Thử lại</button>}</> : <form onSubmit={save}>
         <h2 className="ban-dinh-form-title">Bạn đã sẵn sàng tham gia chiến dịch?<span className="ban-dinh-form-subtitle">Hãy đăng ký mục tiêu ở dưới nhé</span></h2>
         <fieldset disabled={busy || submitted || !session?.running}>
-          <label htmlFor="ban-dinh-consultations"><span>Số cuộc tư vấn cá nhân</span><input id="ban-dinh-consultations" type="number" inputMode="numeric" min={0} step={1} required value={consultations} onChange={e => { setConsultations(e.target.value); setNotice(""); }} /></label>
-          <label htmlFor="ban-dinh-contracts"><span>Số hợp đồng khai thác mới</span><input id="ban-dinh-contracts" type="number" inputMode="numeric" min={0} step={1} required value={contracts} onChange={e => { setContracts(e.target.value); setNotice(""); }} /></label>
+          <label className="ban-dinh-revenue" htmlFor="ban-dinh-revenue"><span>Đăng ký mục tiêu doanh thu từ 1 - 8/12/2026</span><input id="ban-dinh-revenue" aria-describedby="ban-dinh-revenue-unit" type="text" inputMode="numeric" pattern="[0-9]*" autoComplete="off" required value={revenueTarget} onChange={e => { setRevenueTarget(e.target.value.replace(/[^0-9]/g, "")); setNotice(""); }} /><span id="ban-dinh-revenue-unit" className="ban-dinh-unit">Đơn vị: triệu đồng</span></label>
+          <div className="ban-dinh-rank-field"><span id="ban-dinh-rank-label">Đăng ký hạng Sao Việt 2027</span><div className="ban-dinh-rank-options" role="group" aria-labelledby="ban-dinh-rank-label">{banDinhRanks.map((rank, index) => {
+            const Icon = [Award, Crown, Diamond][index];
+            return <button key={rank} className={`ban-dinh-rank ban-dinh-rank-${index}`} type="button" aria-pressed={starRank === rank} onClick={() => { setStarRank(rank); setNotice(""); }}><Icon className="ban-dinh-rank-icon" size={28} strokeWidth={1.8} aria-hidden="true" /><span>{rank}</span>{starRank === rank && <Check className="ban-dinh-rank-check" size={14} strokeWidth={3} aria-hidden="true" />}</button>;
+          })}</div></div>
           <button type="submit" disabled={busy || submitted || !session?.running}>{submitted ? "Cảm ơn bạn !" : busy ? "Đang xác nhận..." : "Xác nhận"}</button>
         </fieldset>
         {notice && <p role="status">{notice}</p>}
       </form>}
     </section>
+    <dialog ref={congratulationsDialog} className="ban-dinh-congratulations" aria-labelledby="ban-dinh-congratulations-title" onClose={() => setCongratulations(null)}>
+      {congratulations && <><Award size={44} className="ban-dinh-congratulations-icon" aria-hidden="true" /><h2 id="ban-dinh-congratulations-title">Đăng ký thành công!</h2><p>Chúc Sao Việt <strong>{congratulations.name}</strong> đạt doanh thu <strong>{congratulations.revenueTarget.toLocaleString("vi-VN")} triệu</strong> và <strong>Hạng {congratulations.starRank} Sao Việt 2027</strong> nhé!</p><button type="button" onClick={() => congratulationsDialog.current?.close()}>Cảm ơn</button></>}
+    </dialog>
   </main>;
 }

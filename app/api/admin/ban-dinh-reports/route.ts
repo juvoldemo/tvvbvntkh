@@ -2,8 +2,9 @@ import { NextRequest, NextResponse } from "next/server";
 import { randomUUID } from "node:crypto";
 import { isAdminRequest } from "@/lib/admin-auth";
 import { getSupabaseAdmin } from "@/lib/supabase";
-import { BanDinhReport, validBanDinhCounts } from "@/lib/ban-dinh";
+import { BanDinhReport, validBanDinhCounts, validBanDinhRegistration } from "@/lib/ban-dinh";
 import { readBanDinhSession } from "@/lib/ban-dinh-server";
+import { getAdvisorAvatars } from "@/lib/advisor-avatars";
 
 export const dynamic = "force-dynamic";
 export async function GET(request: NextRequest) {
@@ -32,7 +33,7 @@ export async function GET(request: NextRequest) {
         const advisorCode = entry?.advisorCode;
         const updatedAt = entry?.updatedAt;
         if (typeof entry?.advisorCode !== "string" || `${encodeURIComponent(entry.advisorCode)}.json` !== file || typeof entry.updatedAt !== "string" || !Number.isFinite(Date.parse(entry.updatedAt)) || !validBanDinhCounts(entry)) throw new Error("Invalid report");
-        return { advisorCode, advisorName: advisorCode, groupName: "", consultations: entry.consultations, contracts: entry.contracts, updatedAt };
+        return { ...(validBanDinhRegistration(entry) ? { revenueTarget: entry.revenueTarget, starRank: entry.starRank } : {}), advisorCode, advisorName: advisorCode, groupName: "", consultations: entry.consultations, contracts: entry.contracts, updatedAt };
       })));
     }
     // Resolve names only for users with saved reports, in bounded batches.
@@ -42,6 +43,9 @@ export async function GET(request: NextRequest) {
       if (error) throw error;
       const profiles = new Map((data || []).map(user => [user.advisor_code, user]));
       batch.forEach(row => { row.advisorName = profiles.get(row.advisorCode)?.full_name || row.advisorCode; row.groupName = profiles.get(row.advisorCode)?.group_name?.trim() || "Chưa có nhóm"; });
+      // A missing portrait must not prevent live registration updates.
+      const avatars = await getAdvisorAvatars(batch.map(row => row.advisorCode)).catch(() => new Map<string, string>());
+      batch.forEach(row => { row.avatarUrl = avatars.get(row.advisorCode.trim().toUpperCase()) || null; });
     }
     rows.sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
     const totals = rows.reduce((total, row) => ({ users: total.users + 1, consultations: total.consultations + row.consultations, contracts: total.contracts + row.contracts }), { users: 0, consultations: 0, contracts: 0 });

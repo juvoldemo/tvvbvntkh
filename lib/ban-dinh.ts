@@ -1,5 +1,5 @@
 export type BanDinhSettings = { banner: string; visible: boolean; showImage?: string; adminOnly?: boolean };
-export type BanDinhReport = { advisorCode: string; advisorName: string; groupName: string; consultations: number; contracts: number; updatedAt: string };
+export type BanDinhReport = { avatarUrl?: string | null; revenueTarget?: number; starRank?: BanDinhRank; advisorCode: string; advisorName: string; groupName: string; consultations: number; contracts: number; updatedAt: string };
 export type BanDinhReportSummary = { rows: BanDinhReport[]; totals: { users: number; consultations: number; contracts: number } };
 export type BanDinhSession = { running: boolean; startedAt: string | null; endedAt: string | null; reportPrefix?: string };
 export const defaultBanDinhSession: BanDinhSession = { running: false, startedAt: null, endedAt: null };
@@ -17,4 +17,13 @@ export function validBanDinhCounts(value: unknown): value is { consultations: nu
   if (!value || typeof value !== "object") return false;
   const v = value as { consultations: number; contracts: number };
   return [v.consultations, v.contracts].every(n => typeof n === "number" && Number.isSafeInteger(n) && n >= 0);
+}
+
+export const banDinhRanks = ["Vàng", "Bạch Kim", "Kim Cương"] as const;
+export type BanDinhRank = typeof banDinhRanks[number];
+export type BanDinhRegistration = { revenueTarget: number; starRank: BanDinhRank };
+export function validBanDinhRegistration(value: unknown): value is BanDinhRegistration {
+  if (!value || typeof value !== "object") return false;
+  const v = value as BanDinhRegistration;
+  return Number.isSafeInteger(v.revenueTarget) && v.revenueTarget >= 0 && banDinhRanks.includes(v.starRank);
 }

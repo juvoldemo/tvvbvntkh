@@ -1,17 +1,55 @@
-﻿body .ban-dinh-page > header { display: grid; grid-template-columns: 28px minmax(0, 1fr) 28px; gap: 8px; }
+body .ban-dinh-page > header { display: grid; grid-template-columns: 28px minmax(0, 1fr) 28px; gap: 8px; }
 body .ban-dinh-page > header h1 { text-align: center; }
 body .ban-dinh-form-card label { display: grid; grid-template-columns: minmax(0, 1fr) 84px; align-items: center; gap: 16px; }
 body .ban-dinh-form-card label span { font-size: 14px; line-height: 1.5; }
 body .ban-dinh-form-card input { width: 84px; height: 44px; padding: 8px; text-align: center; border-radius: 10px; }
 body .ban-dinh-form-card input::-webkit-inner-spin-button, body .ban-dinh-form-card input::-webkit-outer-spin-button { appearance: none; margin: 0; }
-body .ban-dinh-page .ban-dinh-form-card input[type=number] { appearance: textfield; -moz-appearance: textfield; text-align: center !important; text-align-last: center !important; text-indent: 0 !important; padding: 0 !important; line-height: 44px; }
+body .ban-dinh-page .ban-dinh-form-card input#ban-dinh-revenue { appearance: textfield; -moz-appearance: textfield; text-align: center !important; text-align-last: center !important; text-indent: 0 !important; padding: 0 !important; line-height: 44px; }
 body .ban-dinh-form-card fieldset:disabled { opacity: 1; }
 body .ban-dinh-form-card input:disabled { background: #f4f8fc; color: #51677d; }
 body .ban-dinh-form-card button:disabled { cursor: default; }
 .ban-dinh-form-title { margin: 0 0 24px; color: #005987; font-size: 18px; font-weight: 700; line-height: 1.5; text-align: center; }
 .ban-dinh-form-subtitle { display: block; white-space: nowrap; font-size: clamp(12px, 3.5vw, 16px); }
-body .ban-dinh-page .ban-dinh-form-card input[type=number] { font-size: 22px !important; font-weight: 700 !important; }
+body .ban-dinh-page .ban-dinh-form-card input#ban-dinh-revenue { font-size: 22px !important; font-weight: 700 !important; }
 body .ban-dinh-page .ban-dinh-form-card { border: 1px solid #e8cf85; box-shadow: 0 0 0 1px rgb(246 220 147 / 18%), 0 0 18px rgb(227 181 63 / 14%); }
-body .ban-dinh-page .ban-dinh-form-card input[type=number] { border: 1px solid #cddccb; box-shadow: -2px 0 9px rgb(234 198 94 / 17%), 2px 0 9px rgb(77 174 203 / 16%); background: linear-gradient(120deg, #fffdf6, #f5fbff) !important; }
+body .ban-dinh-page .ban-dinh-form-card input#ban-dinh-revenue { border: 1px solid #cddccb; box-shadow: -2px 0 9px rgb(234 198 94 / 17%), 2px 0 9px rgb(77 174 203 / 16%); background: linear-gradient(120deg, #fffdf6, #f5fbff) !important; }
 body .ban-dinh-page .ban-dinh-form-title { white-space: nowrap; font-size: clamp(11px, 3.45vw, 16px) !important; }
 body .ban-dinh-page .ban-dinh-form-title, body .ban-dinh-page .ban-dinh-form-subtitle { font-size: clamp(13px, 4vw, 18px) !important; }
+
+body .ban-dinh-form-card label.ban-dinh-revenue { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+body .ban-dinh-page .ban-dinh-form-card .ban-dinh-revenue input { width: 100%; }
+body .ban-dinh-form-card .ban-dinh-unit { font-size: 12px; font-weight: 400; color: #51677d; }
+.ban-dinh-rank-field { display: grid; gap: 12px; font-size: 14px; font-weight: 700; }
+.ban-dinh-rank-options { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+body .ban-dinh-page .ban-dinh-form-card .ban-dinh-rank-options button { min-height: 44px; padding: 10px 4px; border: 1px solid #9bb6ca; background: #fff !important; color: #004b7a !important; font-size: 14px; box-shadow: none !important; }
+body .ban-dinh-page .ban-dinh-form-card .ban-dinh-rank-options button[aria-pressed=true] { background: #005987 !important; border-color: #005987; color: #fff !important; }
+body .ban-dinh-page .ban-dinh-form-card .ban-dinh-rank-options button[aria-pressed=false]:hover:enabled { background: #edf5fa !important; color: #004b7a !important; }
+body .ban-dinh-form-card button:focus-visible { outline: 2px solid #005987; outline-offset: 3px; }
+body .ban-dinh-page .ban-dinh-form-title, body .ban-dinh-page .ban-dinh-form-subtitle { white-space: normal; }
+body .ban-dinh-page .ban-dinh-rank-options button:disabled { background: #f4f8fc !important; color: #004b7a !important; opacity: 1; }
+body .ban-dinh-page .ban-dinh-rank-options button[aria-pressed=true]:disabled { background: #005987 !important; color: #fff !important; }
+/* Tier colors stay legible under the global button and disabled rules. */
+body .ban-dinh-page .ban-dinh-form-card .ban-dinh-rank-options .ban-dinh-rank {
+  position: relative; display: flex; flex-direction: column; gap: 8px; min-height: 94px;
+  padding: 14px 4px 12px; border: 1px solid var(--rank-border); border-radius: 12px;
+  background: var(--rank-bg) !important; color: var(--rank-ink) !important; opacity: 1;
+}
+.ban-dinh-rank-0 { --rank-bg: #fff9e8; --rank-border: #d8b650; --rank-ink: #795400; --rank-active: #ffedb0; }
+.ban-dinh-rank-1 { --rank-bg: #f3f5f8; --rank-border: #a8b3c2; --rank-ink: #42546a; --rank-active: #dfe7f0; }
+.ban-dinh-rank-2 { --rank-bg: #edfaff; --rank-border: #79bcd8; --rank-ink: #006388; --rank-active: #ccefff; }
+body .ban-dinh-page .ban-dinh-form-card .ban-dinh-rank-options .ban-dinh-rank[aria-pressed=true] {
+  background: var(--rank-active) !important; color: var(--rank-ink) !important;
+  border-color: var(--rank-ink); box-shadow: inset 0 0 0 1px var(--rank-ink) !important;
+}
+body .ban-dinh-page .ban-dinh-form-card .ban-dinh-rank-options .ban-dinh-rank[aria-pressed=false]:hover:enabled {
+  background: var(--rank-active) !important; color: var(--rank-ink) !important;
+}
+.ban-dinh-rank-icon { flex-shrink: 0; fill: var(--rank-active); }
+.ban-dinh-rank-check { position: absolute; top: 7px; right: 7px; }
+body .ban-dinh-congratulations { box-sizing: border-box; width: min(440px, calc(100% - 32px)); padding: 28px 24px; border: 1px solid #e8cf85; border-radius: 20px; background: #fff; color: #004b7a; text-align: center; box-shadow: 0 20px 60px #002b4940; }
+.ban-dinh-congratulations::backdrop { background: rgb(0 35 60 / 55%); }
+.ban-dinh-congratulations-icon { color: #916800; background: #fff6da; border-radius: 50%; padding: 14px; box-sizing: content-box; }
+body .ban-dinh-congratulations h2 { font-size: 21px; margin: 16px 0 12px; color: #004b7a; }
+body .ban-dinh-congratulations p { font-size: 17px; line-height: 1.7; margin: 0 0 24px; color: #365369; overflow-wrap: anywhere; }
+body .ban-dinh-congratulations strong { color: #004b7a; }
+body .ban-dinh-congratulations button { min-height: 44px; width: 100%; border: 0; border-radius: 10px; background: #005987 !important; color: #fff !important; font: inherit; font-weight: 700; cursor: pointer; }

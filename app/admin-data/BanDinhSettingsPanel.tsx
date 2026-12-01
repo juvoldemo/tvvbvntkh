@@ -1,7 +1,7 @@
 "use client";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Download, Maximize, RotateCcw, Save, X } from "lucide-react";
-import { BanDinhReportSummary, BanDinhSession, BanDinhSettings, validBanDinhSettings } from "@/lib/ban-dinh";
+import { BanDinhReportSummary, BanDinhSession, BanDinhSettings, banDinhRanks, validBanDinhRegistration, validBanDinhSettings } from "@/lib/ban-dinh";
 import "./ban-dinh-show.css";
 import BanDinhArrivals from "./BanDinhArrivals";
 import { InvitationUpload } from "./InvitationSettingsPanel";
@@ -103,12 +103,12 @@ export default function BanDinhSettingsPanel() {
     return () => { reportRequest.current?.abort(); reportRequest.current = null; };
   }, [loadReports]);
   useEffect(() => {
-    if (!session?.running || sessionBusy) return;
+    if ((!session?.running && !showActive) || sessionBusy) return;
     const refresh = () => { void loadReports(); };
     const timer = window.setInterval(refresh, 2000);
     window.addEventListener("focus", refresh);
     return () => { window.clearInterval(timer); window.removeEventListener("focus", refresh); };
-  }, [session?.running, sessionBusy, loadReports]);
+  }, [session?.running, showActive, sessionBusy, loadReports]);
   async function changeSession(action: "start" | "end") {
     if (sessionBusy) return;
     if (action === "end" && !window.confirm("Kết thúc nhận số liệu Bán đỉnh 3.0?\n\nTVV sẽ không thể nhập hoặc chỉnh sửa số liệu. Trang thống kê sẽ ngừng tự cập nhật.")) return;
@@ -189,10 +189,12 @@ export default function BanDinhSettingsPanel() {
   if (!settings) return <article className="admin-card invitation-settings">{notice ? <><p role="alert">{notice}</p><button onClick={() => void load()}>Thử lại</button></> : "Đang tải cấu hình..."}</article>;
   const presentationImage = settings.showImage;
   const previewImage = settings[previewKind];
+  const registrations = reports?.rows.filter(validBanDinhRegistration) || [];
+  const revenueTotal = registrations.reduce((sum, row) => sum + row.revenueTarget!, 0);
   const statisticsOverlay = <>
-    <div className="ban-dinh-show-participants" aria-label="Số TVV đã tham gia"><strong>{reports ? reports.totals.users.toLocaleString("vi-VN") : "—"}</strong></div>
-    <div className="ban-dinh-show-total ban-dinh-show-consultations" aria-label="Tổng số cuộc tư vấn cá nhân"><span>{reports ? reports.totals.consultations.toLocaleString("vi-VN") : "—"}</span></div>
-    <div className="ban-dinh-show-total ban-dinh-show-contracts" aria-label="Tổng số hợp đồng khai thác mới"><span>{reports ? reports.totals.contracts.toLocaleString("vi-VN") : "—"}</span></div>
+    <div className="ban-dinh-show-total ban-dinh-show-users" aria-label="Số TVV đăng ký"><span>{reports ? registrations.length.toLocaleString("vi-VN") : "—"}</span></div>
+    <div className="ban-dinh-show-total ban-dinh-show-revenue" aria-label="Tổng mục tiêu doanh thu (triệu đồng)"><span>{reports ? revenueTotal.toLocaleString("vi-VN") : "—"}</span></div>
+    {banDinhRanks.map((rank, index) => <div key={rank} className={`ban-dinh-show-total ban-dinh-show-rank ban-dinh-show-rank-${index}`} aria-label={`Số TVV đăng ký hạng ${rank}`}><span>{reports ? registrations.filter(row => row.starRank === rank).length.toLocaleString("vi-VN") : "—"}</span></div>)}
   </>;
   return <article className="admin-card invitation-settings">
     <header className="invitation-settings-header"><h2>Bán đỉnh 3.0</h2><div className="invitation-settings-actions"><button disabled={busy || !dirty} onClick={() => void save()}><Save size={18} />Lưu thay đổi</button></div></header>
@@ -213,7 +215,7 @@ export default function BanDinhSettingsPanel() {
         <section className="ban-dinh-fields-preview">
           <header className="ban-dinh-report-heading"><strong>Số liệu đã ghi nhận{reports ? ` · ${reports.totals.users} người` : ""}</strong><button type="button" disabled={refreshing} onClick={() => void loadReports()} aria-label="Làm mới số liệu"><RotateCcw size={15} />{refreshing ? "Đang tải..." : "Làm mới"}</button></header>
           {reportError && <p role="alert">{reportError}{reports ? " Đang hiển thị số liệu tải thành công gần nhất." : ""}</p>}
-          <div className="ban-dinh-report-totals"><div><span>Số cuộc tư vấn cá nhân</span><strong>{reports ? reports.totals.consultations.toLocaleString("vi-VN") : "—"}</strong></div><div><span>Số hợp đồng khai thác mới</span><strong>{reports ? reports.totals.contracts.toLocaleString("vi-VN") : "—"}</strong></div></div>
+          <div className="ban-dinh-report-totals"><div><span>Số TVV đăng ký</span><strong>{reports ? registrations.length.toLocaleString("vi-VN") : "—"}</strong></div><div><span>Mục tiêu doanh thu (triệu đồng)</span><strong>{reports ? revenueTotal.toLocaleString("vi-VN") : "—"}</strong></div></div>
           {reports && !reports.rows.length && <p>Chưa có user lưu số liệu.</p>}
         </section>
       </div>

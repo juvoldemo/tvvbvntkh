@@ -43,3 +43,15 @@ html.ban-dinh-show-open .ban-dinh-show-dialog[open] { box-sizing: border-box; ov
 .ban-dinh-reset-dialog > div { display: flex; justify-content: flex-end; gap: 12px; margin-top: 24px; }
 .admin-page button.ban-dinh-reset-button { background: #fff1f2 !important; color: #be123c !important; border-color: transparent !important; box-shadow: none !important; }
 .admin-page button.ban-dinh-reset-button:hover:not(:disabled) { background: #ffe4e6 !important; }
+/* Coordinates match the five data boxes on the Sao Viet 2027 artwork. */
+.ban-dinh-show-total { top: 34%; height: 14%; width: 40%; font-size: 4.5cqw; }
+.ban-dinh-show-users { left: 6%; }
+.ban-dinh-show-revenue { left: 53%; }
+.ban-dinh-show-rank { top: 72%; height: 17%; width: 26%; font-size: 6cqw; }
+.ban-dinh-show-rank-0 { left: 5%; }
+.ban-dinh-show-rank-1 { left: 37%; }
+.ban-dinh-show-rank-2 { left: 69%; }
+.ban-dinh-arrival { display: flex; align-items: center; gap: .7em; text-align: left; }
+.ban-dinh-arrival-avatar { display: flex; align-items: center; justify-content: center; flex: 0 0 auto; width: 2.8em; height: 2.8em; border: 2px solid #ffe07e; border-radius: 50%; overflow: hidden; background: #e9f3fc; color: #004b7a; text-shadow: none; }
+.ban-dinh-arrival-avatar img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.ban-dinh-arrival-text { min-width: 0; }

@@ -4,5 +4,6 @@ import { userCodeFromRequest } from "./user-auth";
 import { BanDinhSettings } from "./ban-dinh";
 
 export function canViewBanDinh(request: NextRequest, settings: BanDinhSettings) {
-  return settings.visible && (!settings.adminOnly || isAdminRequest(request) || userCodeFromRequest(request) === "ADMIN");
+  const admin = isAdminRequest(request) || userCodeFromRequest(request) === "ADMIN";
+  return settings.adminOnly ? admin : settings.visible;
 }
