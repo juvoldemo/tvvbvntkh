@@ -149,6 +149,17 @@ export async function removeForumFiles(files: StoredAttachment[]) {
 export function checkForumOrigin(request: NextRequest) {
   const origin = request.headers.get("origin");
   if (!origin) return;
+  // Explicit public origins support proxies that rewrite the public host/protocol.
+  // Compare complete origins, never suffixes or wildcard domain matches.
+  const configuredOrigins = (process.env.FORUM_ALLOWED_ORIGINS || "").split(",");
+  for (const value of configuredOrigins) {
+    try {
+      const allowed = new URL(value.trim());
+      if (["http:", "https:"].includes(allowed.protocol)
+        && !allowed.username && !allowed.password && allowed.pathname === "/"
+        && !allowed.search && !allowed.hash && origin === allowed.origin) return;
+    } catch { /* Ignore empty or invalid configuration entries. */ }
+  }
   // Behind a reverse proxy, nextUrl may contain the internal server address.
   // Use the public host/protocol forwarded by the deployment proxy instead.
   const host = request.headers.get("x-forwarded-host")?.split(",")[0].trim()
@@ -162,5 +173,5 @@ export function checkForumOrigin(request: NextRequest) {
       && !expected.username && !expected.password && expected.pathname === "/"
       && !expected.search && !expected.hash && origin === expected.origin;
   } catch { /* Reject malformed proxy headers and origins. */ }
-  if (!valid) throw new ForumError("Yêu cầu không hợp lệ.", 403);
+  if (!valid) throw new ForumError("Tên miền gửi yêu cầu không khớp cấu hình diễn đàn. Vui lòng liên hệ quản trị viên.", 403);
 }

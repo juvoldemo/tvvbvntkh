@@ -2,6 +2,8 @@ import assert from "node:assert/strict";
 import { NextRequest } from "next/server";
 import { checkForumOrigin, ForumError } from "../lib/forum-server";
 
+delete process.env.FORUM_ALLOWED_ORIGINS;
+
 function check(url: string, headers: Record<string, string>, allowed: boolean) {
   const request = new NextRequest(url, { method: "POST", headers });
   if (allowed) assert.doesNotThrow(() => checkForumOrigin(request));
@@ -19,4 +21,11 @@ for (const origin of ["https://evil.example", "https://forum.example.com.evil.ex
 }
 check("http://internal:3000/api/forum/topic", { ...proxy, origin: "http://internal:3000" }, false);
 check("http://internal:3000/api/forum/topic", { ...proxy, "x-forwarded-host": "bad/host", origin: "https://bad" }, false);
-console.log("Forum origin checks passed (13 cases).");
+process.env.FORUM_ALLOWED_ORIGINS = "https://public.example.com, https://second.example.com/, invalid, https://bad.example.com/path";
+check("http://internal:3000/api/forum/topic", { origin: "https://public.example.com" }, true);
+check("http://internal:3000/api/forum/topic", { origin: "https://second.example.com" }, true);
+for (const origin of ["https://public.example.com.evil.example", "http://public.example.com", "https://public.example.com:444", "https://bad.example.com", "null"]) {
+  check("http://internal:3000/api/forum/topic", { origin }, false);
+}
+delete process.env.FORUM_ALLOWED_ORIGINS;
+console.log("Forum origin checks passed, including explicit public origins and cross-origin rejection.");

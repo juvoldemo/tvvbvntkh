@@ -1,5 +1,9 @@
 # Diễn đàn
 
+## Domain khi deploy
+
+Nếu localhost đăng được nhưng website thật trả 403 do tên miền không khớp, kiểm tra reverse proxy có chuyển đúng `Host`, `X-Forwarded-Host`, `X-Forwarded-Proto` hay không. Có thể đặt biến môi trường máy chủ `FORUM_ALLOWED_ORIGINS=https://bandothunhap.com` rồi deploy lại. Nếu thực tế sử dụng cả www, thêm `https://www.bandothunhap.com`, phân cách bằng dấu phẩy. Chỉ khai báo domain tin cậy, bao gồm giao thức và port nếu có; không dùng wildcard. Biến này bổ sung các origin được phép cho API diễn đàn, không thay thế xác thực đăng nhập.
+
 Mở **Tổng quan → Diễn đàn**. Mục này có ở trang tổng quan của mọi vai trò đã đăng nhập.
 
 Quản lý tại **admin-data → Tạo thư → Diễn đàn**: tải banner PNG/JPG/WebP tối đa 20 MB, xem trước, khôi phục banner mặc định, bật/tắt và chọn tất cả người dùng hoặc chỉ admin. Bấm **Lưu thay đổi** để áp dụng. Cấu hình lưu tại `archive/data/forum-settings.json`, dùng bucket archive hiện có; không cần thêm SQL. Khi chưa có cấu hình, mặc định hiển thị cho mọi người với `BG DD2.png`. Banner cập nhật khi tải lại, focus cửa sổ hoặc mỗi 30 giây. API diễn đàn kiểm tra quyền cho cả đọc, đăng, sửa, xóa, phản ứng và tải tệp. “Chỉ admin” yêu cầu tài khoản user đang đăng nhập có mã `ADMIN`. Cookie của trang admin-data không cấp thêm quyền cho user thường hoặc trưởng nhóm trong cùng trình duyệt; sử dụng diễn đàn vẫn yêu cầu tài khoản user hợp lệ.
