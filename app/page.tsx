@@ -4716,7 +4716,7 @@ function UserLoginScreen({ onSuccess }: { onSuccess: (advisorCode: string) => vo
   const canSubmit = Boolean(username.trim() && password && !busy);
   return <main className="tvv-user-login">
       <form className="tvv-login-form" onSubmit={submit}>
-        <header><h1>Đăng nhập</h1><p>Nhập thông tin của bạn để tiếp tục.</p></header>
+        <header><h1>Đăng nhập</h1><p>Đăng nhập để xem bản đồ thu nhập của bạn.</p></header>
         <label>Mã TVV<div className={`tvv-login-input${error?.field === "username" ? " has-error" : ""}`}><UserRound size={19} /><input value={username} onChange={(event) => { setUsername(event.target.value); if (error?.field === "username") setError(null); }} placeholder="Ví dụ: D102123456" autoCapitalize="characters" autoComplete="username" required /></div>{error?.field === "username" && <span className="tvv-field-error" role="alert">{error.message}</span>}</label>
         <label>Mật khẩu<div className={`tvv-login-input${error?.field === "password" ? " has-error" : ""}`}><ShieldCheck size={19} /><input type={showPassword ? "text" : "password"} value={password} onChange={(event) => { setPassword(event.target.value); if (error?.field === "password") setError(null); }} placeholder="Nhập mật khẩu" autoComplete="current-password" required /><button className="tvv-password-toggle" type="button" onClick={() => setShowPassword((current) => !current)} aria-label={showPassword ? "Ẩn mật khẩu" : "Hiện mật khẩu"} aria-pressed={showPassword}>{showPassword ? <EyeOff size={20} /> : <Eye size={20} />}</button></div>{error?.field === "password" && <span className="tvv-field-error" role="alert">{error.message}</span>}</label>
         {error && !error.field && <div className="tvv-user-error" role="alert">{error.message}</div>}
