@@ -1,7 +1,7 @@
 import { siteHiddenCompetitionIds } from "@/lib/competition-site-visibility";
 import { NextRequest, NextResponse } from "next/server";
 import { getVietnamToday, monthBounds, toMonthStart } from "@/lib/format";
-import { getSupabaseAdmin } from "@/lib/supabase";
+import { getSupabaseAdmin } from "@/lib/income-supabase";
 import { estimateRewardsForDraftContracts, type DraftRewardContract } from "@/lib/tvv-reward-estimator";
 import { calculatePolicyRewards, policyProgramSummaries } from "@/lib/tvv-policy-rewards";
 import { userCodeFromRequest } from "@/lib/user-auth";

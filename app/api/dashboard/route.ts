@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { getSupabaseAdmin } from "@/lib/supabase";
+import { getSupabaseAdmin } from "@/lib/income-supabase";
 import type { DashboardFilters, MonthlyTarget, RevenueRecord } from "@/lib/types";
 import { buildAfypPlanSummary, buildAfypPlanTable } from "@/lib/afyp-plan";
 import { applyFilters, buildAdsDebugReport, buildAdsReport, buildAgentRanking, buildGroupRanking, buildOverview, buildStatusReport, buildTimeSeries, buildYearPlanSeries, countDistinct, countDistinctActiveAgents, dedupeRevenueRecordsByContract, filterOptions, isCountedRevenueRecord, sortContractDetails, sumAfyp, sumIp } from "@/lib/reports";

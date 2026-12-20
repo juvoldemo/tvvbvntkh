@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { getSupabaseAdmin } from "@/lib/supabase";
+import { getSupabaseAdmin } from "@/lib/income-supabase";
 import { monthBounds } from "@/lib/format";
 import { isCountedRevenueRecord } from "@/lib/reports";
 import { managedTeamName } from "@/lib/team-scope";
