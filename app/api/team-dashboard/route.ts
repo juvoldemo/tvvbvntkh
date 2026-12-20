@@ -1,6 +1,6 @@
 import { getAdvisorAvatars, applyAdvisorAvatars } from "@/lib/advisor-avatars";
 import { NextRequest, NextResponse } from "next/server";
-import { getSupabaseAdmin } from "@/lib/supabase";
+import { getSupabaseAdmin } from "@/lib/income-supabase";
 import { getVietnamToday, monthBounds, toMonthStart } from "@/lib/format";
 import { dedupeRevenueRecordsByContract, isCountedRevenueRecord, normalizeStatusText } from "@/lib/reports";
 import { buildStarVietGroupReport, buildStarVietReport, normalizeText } from "@/lib/star-viet";

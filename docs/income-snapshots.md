@@ -1,0 +1,4 @@
+Mount /home/adminvu/income-reports at /var/lib/income-reports privately in Coolify.
+Install scripts/income-sync.py and lib/income-snapshot.cjs in /opt/income-sync and scripts/income-sync.{service,timer} in /etc/systemd/system. Enable income-sync.timer. Redeploy these helper copies when changing the refresh implementation.
+The host reads the published dashboard generation every 15 seconds. Only a changed revision triggers a sequential replay of previously used report queries in the income container. New filters populate on demand. Exact service-role report reads only, excluding sign-in, permissions, writes and interactive features. Failed builds keep the previous revision. Three local generation directories are retained after successful sync.
+Test with node -r tsx/cjs scripts/test-income-snapshot.cjs.

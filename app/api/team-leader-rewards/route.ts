@@ -1,6 +1,6 @@
 import { siteHiddenCompetitionIds } from "@/lib/competition-site-visibility";
 import { NextRequest, NextResponse } from "next/server";
-import { getSupabaseAdmin } from "@/lib/supabase";
+import { getSupabaseAdmin } from "@/lib/income-supabase";
 import { getVietnamToday } from "@/lib/format";
 import { managedTeamName } from "@/lib/team-scope";
 import { calculateTeamLeaderPolicy } from "@/lib/team-leader-policy";

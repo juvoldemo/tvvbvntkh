@@ -1,7 +1,7 @@
 import { getAdvisorAvatars, applyAdvisorAvatars } from "@/lib/advisor-avatars";
 import { siteHiddenCompetitionIds } from "@/lib/competition-site-visibility";
 import { NextRequest, NextResponse } from "next/server";
-import { getSupabaseAdmin } from "@/lib/supabase";
+import { getSupabaseAdmin } from "@/lib/income-supabase";
 import { isBossAccount, managedAdoScope } from "@/lib/ado-scope";
 import { monthBounds, toMonthStart } from "@/lib/format";
 import { dedupeRevenueRecordsByContract, isCountedRevenueRecord, normalizeStatusText } from "@/lib/reports";

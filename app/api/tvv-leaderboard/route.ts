@@ -1,6 +1,6 @@
 import { getAdvisorAvatars, applyAdvisorAvatars } from "@/lib/advisor-avatars";
 import { NextRequest, NextResponse } from "next/server";
-import { getSupabaseAdmin } from "@/lib/supabase";
+import { getSupabaseAdmin } from "@/lib/income-supabase";
 import { monthBounds, toMonthStart } from "@/lib/format";
 import { buildAgentRanking, buildGroupRanking, isCountedRevenueRecord, normalizeStatusText } from "@/lib/reports";
 import type { RevenueRecord } from "@/lib/types";

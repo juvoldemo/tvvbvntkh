@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { getSupabaseAdmin } from "@/lib/supabase";
+import { getSupabaseAdmin } from "@/lib/income-supabase";
 import { userCodeFromRequest } from "@/lib/user-auth";
 import { managedBoardScope } from "@/lib/board-scope";
 import { dedupeRevenueRecordsByContract, isCountedRevenueRecord } from "@/lib/reports";

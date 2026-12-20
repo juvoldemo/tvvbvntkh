@@ -1,0 +1,7 @@
+[Unit]
+Description=Refresh income reports after dashboard publication
+After=docker.service
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/python3 /opt/income-sync/income-sync.py
+TimeoutStartSec=30min

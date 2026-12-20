@@ -1,3 +1,4 @@
+import {getSupabaseAdmin} from "@/lib/income-supabase";
 import { NextRequest, NextResponse } from "next/server";
 import { getAdvisorActivityActor } from "@/lib/advisor-activity-auth";
 import { dedupeRevenueRecordsByContract, isCountedRevenueRecord } from "@/lib/reports";
@@ -24,7 +25,7 @@ export async function GET(request: NextRequest) {
     const [rosterResult, revenueResult, conferencesResult] = await Promise.all([
       actor.supabase.from("authorized_users").select("advisor_code,full_name,group_name,start_date,advisor_position,updated_at")
         .eq("is_active", true).eq("advisor_status", "Hoạt động").in("group_name", actor.groups).order("group_name").order("full_name"),
-      actor.supabase.from("revenue_records").select("*").eq("data_month", monthStart).in("group_name", actor.groups),
+      getSupabaseAdmin().from("revenue_records").select("*").eq("data_month", monthStart).in("group_name", actor.groups),
       actor.supabase.from("customer_conferences").select("id,conference_name,activity_type,date_from,date_to")
         .lte("date_from", monthEnd).gte("date_to", monthStart)
     ]);

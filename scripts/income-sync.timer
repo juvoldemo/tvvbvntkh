@@ -1,0 +1,8 @@
+[Unit]
+Description=Check dashboard report revision
+[Timer]
+OnBootSec=20s
+OnUnitInactiveSec=15s
+AccuracySec=1s
+[Install]
+WantedBy=timers.target
