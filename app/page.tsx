@@ -336,7 +336,7 @@ export default function TvvMobilePage() {
   useEffect(() => { void prepareOverviewImages(); }, []);
   const [authReady, setAuthReady] = useState(false);
   const [signedIn, setSignedIn] = useState(false);
-  const { upload: bc02Upload, generation: bc02Generation } = useBc02(signedIn);
+  const { generation: bc02Generation } = useBc02(signedIn);
   const [authenticatedAdvisorCode, setAuthenticatedAdvisorCode] = useState("");
   const [tab, setTab] = useState<Tab>("overview");
   const [illustrationLoaded, setIllustrationLoaded] = useState(false);
@@ -1274,11 +1274,6 @@ export default function TvvMobilePage() {
             <>{tab !== "smart_illustration" && <TvvSubHeader title={tab === "forum" ? "Diễn đàn" : tab === "contracts" ? "Hợp đồng" : tab === "contests" ? "Thi đua" : tab === "ado_targets" ? "Mục tiêu nhóm" : tab === "ado_accounts" ? "Tài khoản TVV" : tab === "ado_conferences" ? "Hội nghị khách hàng" : tab === "ado_training" ? "Đăng ký đào tạo" : tab === "ado_report" ? "Báo cáo thúc đẩy TVV" : tab === "leaderboard" ? "Bảng xếp hạng" : tab === "illustration" ? "Minh hoạ" : "Kho tài liệu"} onBack={() => setTab("overview")} />}</>
           )}
           {tab === "smart_illustration" && <SmartIllustrationPage onBack={() => setTab("overview")} onExport={(action, data) => { const message = { type: "bvnt-smart-export", action, data }; sessionStorage.setItem("bvntSmartExport", JSON.stringify(message)); setIllustrationLoaded(true); window.setTimeout(() => { const embed = document.querySelector<HTMLElement>(".tvv-illustration-embed"); const frame = embed?.querySelector<HTMLIFrameElement>("iframe"); embed?.classList.add("active", "smart-export-overlay"); embed?.setAttribute("aria-hidden", "false"); frame?.contentWindow?.postMessage(message, window.location.origin); }, 350); }} />}
-          {tab === "overview" && bc02Upload && (
-            <div style={{ textAlign: "center", fontSize: 12, color: "#475569", padding: "6px 12px" }}>
-              BC02 đồng bộ gần nhất lúc <time dateTime={bc02Upload.uploadedAt}>{new Date(bc02Upload.uploadedAt).toLocaleString("vi-VN", { timeZone: "Asia/Ho_Chi_Minh", hour: "2-digit", minute: "2-digit", day: "2-digit", month: "2-digit", year: "numeric" })}</time>
-            </div>
-          )}
           {tab === "overview" && <>{(isBoardMode || (dashboardRole !== "advisor" && dashboardRole !== "team_leader")) && <ForumShortcut onOpen={() => setTab("forum")} />}
             {!isAdoMode && dashboardRole !== "advisor" && dashboardRole !== "team_leader" && <section className="tvv-content invitation-role-section"><ClassVoteBanner /></section>}
             {isAdoMode
