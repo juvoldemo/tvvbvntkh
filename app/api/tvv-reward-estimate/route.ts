@@ -1,3 +1,4 @@
+import { bc02CacheKey } from "@/lib/bc02";
 import { siteHiddenCompetitionIds } from "@/lib/competition-site-visibility";
 import { NextRequest, NextResponse } from "next/server";
 import { getVietnamToday, monthBounds, toMonthStart } from "@/lib/format";
@@ -129,6 +130,7 @@ export async function POST(request: NextRequest) {
     const signedInAdvisorCode = userCodeFromRequest(request);
     const recruitmentMode = payload.recruitmentMode === true;
     const supabase = getSupabaseAdmin();
+    const revision = await bc02CacheKey();
     if (recruitmentMode && signedInAdvisorCode !== "ADMINTN") {
       const { data: signedInProfile, error: signedInError } = signedInAdvisorCode
         ? await supabase
@@ -227,7 +229,7 @@ export async function POST(request: NextRequest) {
           .eq("agent_code", advisor.code).gte("data_month", policyDataStart).lte("data_month", `${year}-12-31`).range(from, to)).then((data) => ({ data, error: null })),
       recruitmentMode
         ? Promise.resolve({ data: [], error: null })
-        : cached(`reward:advisor-year:${advisor.code}:${year}`, 60_000, () => readAll((from, to) => supabase.from("revenue_records").select("*")
+        : cached(`reward:${revision}:advisor-year:${advisor.code}:${year}`, 60_000, () => readAll((from, to) => supabase.from("revenue_records").select("*")
           .eq("agent_code", advisor.code).neq("data_month", "2099-01-01").gte("paid_date", revenueDataStart).lte("paid_date", `${year}-12-31`).range(from, to))).then((data) => ({ data, error: null })),
       readAll((from, to) => {
         const query = supabase.from("authorized_users").select("advisor_code,start_date").range(from, to);
@@ -266,7 +268,7 @@ export async function POST(request: NextRequest) {
     const end = ranges.map((range) => range.end).sort().at(-1) || monthBounds(month).end;
     const contracts = recruitmentMode
       ? []
-      : await cached(`reward:advisor-period:${advisor.code}:${start}:${end}`, 60_000, () => readAll((from, to) => supabase.from("revenue_records").select("*")
+      : await cached(`reward:${revision}:advisor-period:${advisor.code}:${start}:${end}`, 60_000, () => readAll((from, to) => supabase.from("revenue_records").select("*")
         .eq("agent_code", advisor.code).neq("data_month", "2099-01-01").gte("paid_date", start).lte("paid_date", end).range(from, to)));
     const dedupedContracts = dedupeRevenueRecordsByContract((contracts ?? []) as any);
     const dedupedYearContracts = dedupeRevenueRecordsByContract((yearContracts ?? []) as any);

@@ -1,3 +1,4 @@
+import { bc02CacheKey } from "@/lib/bc02";
 import { getAdvisorAvatars, applyAdvisorAvatars } from "@/lib/advisor-avatars";
 import { NextRequest, NextResponse } from "next/server";
 import { getSupabaseAdmin } from "@/lib/income-supabase";
@@ -21,7 +22,7 @@ type LeaderboardBase = {
  * promise, which prevents a login burst from issuing the same query 100 times.
  */
 async function getLeaderboardBase(month: string): Promise<LeaderboardBase> {
-  return cached(`tvv-leaderboard:${month}`, 60_000, async () => {
+  return cached(`tvv-leaderboard:${await bc02CacheKey()}:${month}`, 60_000, async () => {
     const { start, end } = monthBounds(month);
     const supabase = getSupabaseAdmin();
     const { data: records, error } = await supabase
@@ -95,7 +96,7 @@ export async function GET(request: NextRequest) {
       invalid
     };
     return NextResponse.json({ month, agents: base.agents, groups: base.groups, currentAdvisorRank, advisorStats }, {
-      headers: { "Cache-Control": "private, max-age=20", "X-Data-Cache": "SHARED" }
+      headers: { "Cache-Control": "private, no-store", "X-Data-Cache": "SHARED" }
     });
   } catch (error) {
     const message = error instanceof Error ? error.message : "Không tải được bảng xếp hạng.";

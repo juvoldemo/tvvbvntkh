@@ -1,3 +1,4 @@
+import { bc02CacheKey } from "@/lib/bc02";
 import { getAdvisorAvatars, applyAdvisorAvatars } from "@/lib/advisor-avatars";
 import { siteHiddenCompetitionIds } from "@/lib/competition-site-visibility";
 import { NextRequest, NextResponse } from "next/server";
@@ -91,10 +92,10 @@ export async function GET(request: NextRequest) {
     if (!code) return NextResponse.json({ error: "Chưa đăng nhập." }, { status: 401 });
     const month = request.nextUrl.searchParams.get("month") || new Date().toISOString().slice(0, 7);
     const summaryOnly = request.nextUrl.searchParams.get("summary") === "1";
-    const cacheKey = `${code}:${month}:${summaryOnly ? "summary" : "full"}`;
+    const cacheKey = `${await bc02CacheKey()}:${code}:${month}:${summaryOnly ? "summary" : "full"}`;
     const cached = responseCache.get(cacheKey);
     if (cached && cached.expiresAt > Date.now()) {
-      return NextResponse.json(cached.payload, { headers: { "Cache-Control": "private, max-age=20", "X-Data-Cache": "HIT" } });
+      return NextResponse.json(cached.payload, { headers: { "Cache-Control": "private, no-store", "X-Data-Cache": "HIT" } });
     }
     const supabase = getSupabaseAdmin();
     const { data: profile, error: profileError } = await supabase
@@ -212,7 +213,7 @@ export async function GET(request: NextRequest) {
         summaryOnly: true
       };
       responseCache.set(cacheKey, { expiresAt: Date.now() + RESPONSE_TTL_MS, payload });
-      return NextResponse.json(payload, { headers: { "Cache-Control": "private, max-age=20", "X-Data-Cache": "MISS" } });
+      return NextResponse.json(payload, { headers: { "Cache-Control": "private, no-store", "X-Data-Cache": "MISS" } });
     }
 
     const siteHidden = await siteHiddenCompetitionIds();
@@ -336,7 +337,7 @@ export async function GET(request: NextRequest) {
     if (responseCache.size > 100) {
       for (const [key, value] of responseCache) if (value.expiresAt <= Date.now()) responseCache.delete(key);
     }
-    return NextResponse.json(payload, { headers: { "Cache-Control": "private, max-age=20", "X-Data-Cache": "MISS" } });
+    return NextResponse.json(payload, { headers: { "Cache-Control": "private, no-store", "X-Data-Cache": "MISS" } });
   } catch (error) {
     return NextResponse.json({ error: error instanceof Error ? error.message : "Không tải được dữ liệu ADO." }, { status: 500 });
   }

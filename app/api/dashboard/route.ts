@@ -1,3 +1,4 @@
+import { bc02CacheKey } from "@/lib/bc02";
 import { NextRequest, NextResponse } from "next/server";
 import { getSupabaseAdmin } from "@/lib/income-supabase";
 import type { DashboardFilters, MonthlyTarget, RevenueRecord } from "@/lib/types";
@@ -123,10 +124,10 @@ export async function GET(request: NextRequest) {
   try {
     const signedInAdvisorCode = userCodeFromRequest(request);
     const params = request.nextUrl.searchParams;
-    const cacheKey = `${signedInAdvisorCode || "public"}:${params.toString()}`;
+    const cacheKey = `${await bc02CacheKey()}:${signedInAdvisorCode || "public"}:${params.toString()}`;
     const cachedResponse = responseCache.get(cacheKey);
     if (cachedResponse && cachedResponse.expiresAt > Date.now()) {
-      return NextResponse.json(cachedResponse.payload, { headers: { "Cache-Control": "private, max-age=20", "X-Data-Cache": "HIT" } });
+      return NextResponse.json(cachedResponse.payload, { headers: { "Cache-Control": "private, no-store", "X-Data-Cache": "HIT" } });
     }
     const month = params.get("month") || new Date().toISOString().slice(0, 7);
     const filters: DashboardFilters = {
@@ -202,7 +203,7 @@ export async function GET(request: NextRequest) {
         starVietWarning
       };
       responseCache.set(cacheKey, { expiresAt: Date.now() + RESPONSE_TTL_MS, payload });
-      return NextResponse.json(payload, { headers: { "Cache-Control": "private, max-age=20", "X-Data-Cache": "MISS", "X-Dashboard-View": "initial" } });
+      return NextResponse.json(payload, { headers: { "Cache-Control": "private, no-store", "X-Data-Cache": "MISS", "X-Dashboard-View": "initial" } });
     }
 
     const [{ data: records, error: recordsError }, { data: previousRecords, error: previousRecordsError }, { data: previousMonthRecords, error: previousMonthRecordsError }, { data: yearRecords, error: yearRecordsError }, { data: target, error: targetError }, { data: latestUpload }, { data: uploadsByMonth }] = await Promise.all([
@@ -315,7 +316,7 @@ export async function GET(request: NextRequest) {
     if (responseCache.size > 500) {
       for (const [entryKey, value] of responseCache) if (value.expiresAt <= Date.now()) responseCache.delete(entryKey);
     }
-    return NextResponse.json(payload, { headers: { "Cache-Control": "private, max-age=20", "X-Data-Cache": "MISS" } });
+    return NextResponse.json(payload, { headers: { "Cache-Control": "private, no-store", "X-Data-Cache": "MISS" } });
   } catch (error) {
     const message = error instanceof Error ? error.message : "Unknown dashboard error.";
     return NextResponse.json({ error: message }, { status: 500 });

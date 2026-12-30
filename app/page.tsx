@@ -1,6 +1,7 @@
 "use client";
 
 import { FormEvent, KeyboardEvent as ReactKeyboardEvent, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useBc02 } from "./useBc02";
 import { createPortal } from "react-dom";
 import { createClient } from "@supabase/supabase-js";
 import Image from "next/image";
@@ -280,7 +281,7 @@ async function fetchJsonWithRetry(url: string, signal: AbortSignal, attempts = 2
   let lastError: unknown;
   for (let attempt = 1; attempt <= attempts; attempt += 1) {
     try {
-      const response = await fetch(url, { cache: "default", signal });
+      const response = await fetch(url, { cache: "no-store", signal });
       if (!response.ok) throw new Error(`${url} trả về lỗi ${response.status}`);
       return await response.json();
     } catch (error) {
@@ -291,6 +292,7 @@ async function fetchJsonWithRetry(url: string, signal: AbortSignal, attempts = 2
       }
     }
   }
+  if (!signal.aborted && /dashboard|tvv-leaderboard|team-leader-rewards/.test(url)) window.dispatchEvent(new Event("bc02-retry"));
   throw lastError;
 }
 
@@ -334,6 +336,7 @@ export default function TvvMobilePage() {
   useEffect(() => { void prepareOverviewImages(); }, []);
   const [authReady, setAuthReady] = useState(false);
   const [signedIn, setSignedIn] = useState(false);
+  const { upload: bc02Upload, generation: bc02Generation } = useBc02(signedIn);
   const [authenticatedAdvisorCode, setAuthenticatedAdvisorCode] = useState("");
   const [tab, setTab] = useState<Tab>("overview");
   const [illustrationLoaded, setIllustrationLoaded] = useState(false);
@@ -552,7 +555,7 @@ export default function TvvMobilePage() {
       .then(setBoardData)
       .catch(() => setBoardData(null));
     return () => controller.abort();
-  }, [isBoardMode, month, signedIn]);
+  }, [bc02Generation, isBoardMode, month, signedIn]);
 
   useEffect(() => {
     if (!signedIn || !isAdoMode) {
@@ -566,7 +569,7 @@ export default function TvvMobilePage() {
       .catch(() => setAdoData(null))
       .finally(() => setTeamOverviewReady(true));
     return () => controller.abort();
-  }, [adoRefreshGeneration, isAdoMode, month, signedIn]);
+  }, [bc02Generation, adoRefreshGeneration, isAdoMode, month, signedIn]);
 
   useEffect(() => {
     if (!signedIn || !isAdoMode || !adoData?.summaryOnly || !["contests", "ado_targets", "ado_accounts"].includes(tab)) return;
@@ -637,7 +640,7 @@ export default function TvvMobilePage() {
       setTeamOverviewReady(true);
     });
     return () => controller.abort();
-  }, [month, signedIn, dashboardRole]);
+  }, [bc02Generation, month, signedIn, dashboardRole]);
 
   useEffect(() => {
     if (!signedIn || !profileReady || dashboardRole !== "advisor") {
@@ -864,7 +867,7 @@ export default function TvvMobilePage() {
       cancelled = true;
       controller.abort();
     };
-  }, [isAdoMode, month, profileReady, signedIn]);
+  }, [bc02Generation, isAdoMode, month, profileReady, signedIn]);
 
   useEffect(() => {
     if (!signedIn || tab !== "contracts" || isAdoMode) return;
@@ -881,7 +884,7 @@ export default function TvvMobilePage() {
       cancelled = true;
       controller.abort();
     };
-  }, [contractMonth, isAdoMode, signedIn, tab]);
+  }, [bc02Generation, contractMonth, isAdoMode, signedIn, tab]);
 
   useEffect(() => {
     if (!signedIn || tab !== "contracts" || dashboardRole !== "team_leader") {
@@ -893,7 +896,7 @@ export default function TvvMobilePage() {
       .then(setTeamContractData)
       .catch(() => setTeamContractData(null));
     return () => controller.abort();
-  }, [contractMonth, signedIn, tab, dashboardRole]);
+  }, [bc02Generation, contractMonth, signedIn, tab, dashboardRole]);
 
   useEffect(() => {
     if (!signedIn || tab !== "contracts" || !isBoardMode) {
@@ -905,7 +908,7 @@ export default function TvvMobilePage() {
       .then(setBoardContractData)
       .catch(() => setBoardContractData(null));
     return () => controller.abort();
-  }, [contractMonth, isBoardMode, signedIn, tab]);
+  }, [bc02Generation, contractMonth, isBoardMode, signedIn, tab]);
 
   useEffect(() => {
     if (!signedIn || tab !== "contracts" || !isAdoMode) {
@@ -917,7 +920,7 @@ export default function TvvMobilePage() {
       .then(setAdoContractData)
       .catch(() => setAdoContractData(null));
     return () => controller.abort();
-  }, [contractMonth, isAdoMode, signedIn, tab]);
+  }, [bc02Generation, contractMonth, isAdoMode, signedIn, tab]);
 
   useEffect(() => {
     const code = authenticatedAdvisorCode || userProfile?.advisor_code;
@@ -952,7 +955,7 @@ export default function TvvMobilePage() {
       cancelled = true;
       controller.abort();
     };
-  }, [authenticatedAdvisorCode, isAdoMode, month, signedIn, userProfile?.advisor_code]);
+  }, [bc02Generation, authenticatedAdvisorCode, isAdoMode, month, signedIn, userProfile?.advisor_code]);
 
   useEffect(() => {
     if (!showSplash || !authReady) return;
@@ -1060,7 +1063,8 @@ export default function TvvMobilePage() {
 
   useEffect(() => {
     if (!signedIn || isAdoMode || (!rewardAdvisorCode && !rewardAdvisorName)) return;
-    if (completedRewardRequestKeyRef.current === rewardRequestKey) return;
+    const completedKey = bc02Generation + ":" + rewardRequestKey;
+    if (completedRewardRequestKeyRef.current === completedKey) return;
     const controller = new AbortController();
     fetch("/api/tvv-reward-estimate", {
       method: "POST",
@@ -1075,14 +1079,17 @@ export default function TvvMobilePage() {
       })
       .then((responsePayload) => {
         if (controller.signal.aborted) return;
-        completedRewardRequestKeyRef.current = rewardRequestKey;
+        completedRewardRequestKeyRef.current = completedKey;
         setEstimate(responsePayload);
       })
       .catch((error) => {
-        if (!controller.signal.aborted) setEstimate((current: any) => current ?? emptyEstimate);
+        if (!controller.signal.aborted) {
+          window.dispatchEvent(new Event("bc02-retry"));
+          setEstimate((current: any) => current ?? emptyEstimate);
+        }
       });
     return () => controller.abort();
-  }, [isAdoMode, rewardAdvisorCode, rewardAdvisorName, rewardRequestKey, signedIn]);
+  }, [bc02Generation, isAdoMode, rewardAdvisorCode, rewardAdvisorName, rewardRequestKey, signedIn]);
 
   const stats = useMemo(() => {
     const total = myContracts.length;
@@ -1267,6 +1274,11 @@ export default function TvvMobilePage() {
             <>{tab !== "smart_illustration" && <TvvSubHeader title={tab === "forum" ? "Diễn đàn" : tab === "contracts" ? "Hợp đồng" : tab === "contests" ? "Thi đua" : tab === "ado_targets" ? "Mục tiêu nhóm" : tab === "ado_accounts" ? "Tài khoản TVV" : tab === "ado_conferences" ? "Hội nghị khách hàng" : tab === "ado_training" ? "Đăng ký đào tạo" : tab === "ado_report" ? "Báo cáo thúc đẩy TVV" : tab === "leaderboard" ? "Bảng xếp hạng" : tab === "illustration" ? "Minh hoạ" : "Kho tài liệu"} onBack={() => setTab("overview")} />}</>
           )}
           {tab === "smart_illustration" && <SmartIllustrationPage onBack={() => setTab("overview")} onExport={(action, data) => { const message = { type: "bvnt-smart-export", action, data }; sessionStorage.setItem("bvntSmartExport", JSON.stringify(message)); setIllustrationLoaded(true); window.setTimeout(() => { const embed = document.querySelector<HTMLElement>(".tvv-illustration-embed"); const frame = embed?.querySelector<HTMLIFrameElement>("iframe"); embed?.classList.add("active", "smart-export-overlay"); embed?.setAttribute("aria-hidden", "false"); frame?.contentWindow?.postMessage(message, window.location.origin); }, 350); }} />}
+          {tab === "overview" && bc02Upload && (
+            <div style={{ textAlign: "center", fontSize: 12, color: "#475569", padding: "6px 12px" }}>
+              BC02 đồng bộ gần nhất lúc <time dateTime={bc02Upload.uploadedAt}>{new Date(bc02Upload.uploadedAt).toLocaleString("vi-VN", { timeZone: "Asia/Ho_Chi_Minh", hour: "2-digit", minute: "2-digit", day: "2-digit", month: "2-digit", year: "numeric" })}</time>
+            </div>
+          )}
           {tab === "overview" && <>{(isBoardMode || (dashboardRole !== "advisor" && dashboardRole !== "team_leader")) && <ForumShortcut onOpen={() => setTab("forum")} />}
             {!isAdoMode && dashboardRole !== "advisor" && dashboardRole !== "team_leader" && <section className="tvv-content invitation-role-section"><ClassVoteBanner /></section>}
             {isAdoMode
@@ -1283,7 +1295,7 @@ export default function TvvMobilePage() {
           {tab === "ado_accounts" && isAdoMode && <AdoAccountsPage data={adoData} />}
           {tab === "ado_conferences" && isAdoMode && <AdoConferencesPage />}
           {tab === "ado_training" && isAdoMode && <AdoTrainingPage />}
-          {tab === "ado_report" && isAdoMode && <AdvisorActivityReportPage initialMonth={month} monthOptions={monthOptions} />}
+          {tab === "ado_report" && isAdoMode && <AdvisorActivityReportPage generation={bc02Generation} initialMonth={month} monthOptions={monthOptions} />}
           {tab === "leaderboard" && <LeaderboardPage leaderboard={leaderboard} month={month} />}
           {tab === "forum" && <Forum initialTopicId={notificationTopic} />}
           {tab === "archive" && <ArchiveView />}
@@ -1838,7 +1850,7 @@ const ADVISOR_REPORT_COLUMNS: Array<{ key: AdvisorReportSortKey; label: string }
   { key: "ad", label: "AD" }, { key: "note", label: "Ghi chú" }
 ];
 
-function AdvisorActivityReportPage({ initialMonth, monthOptions }: { initialMonth: string; monthOptions: Array<{ value: string; label: string }> }) {
+function AdvisorActivityReportPage({ initialMonth, monthOptions, generation }: { initialMonth: string; monthOptions: Array<{ value: string; label: string }>; generation: number }) {
   const [month, setMonth] = useState(initialMonth);
   const [payload, setPayload] = useState<any>(null);
   const [loading, setLoading] = useState(true);
@@ -1890,7 +1902,7 @@ function AdvisorActivityReportPage({ initialMonth, monthOptions }: { initialMont
     } catch (reason) { setError(reason instanceof Error ? reason.message : "Không tải được báo cáo."); }
     finally { setLoading(false); }
   }, [month]);
-  useEffect(() => { void load(); }, [load]);
+  useEffect(() => { void load(); }, [load, generation]);
 
   const rows = useMemo(() => (payload?.rows ?? []).filter((row: any) => {
     const haystack = `${row.advisorCode} ${row.advisorName} ${row.groupName}`.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();

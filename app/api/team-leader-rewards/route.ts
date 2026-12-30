@@ -1,3 +1,4 @@
+import { bc02CacheKey } from "@/lib/bc02";
 import { siteHiddenCompetitionIds } from "@/lib/competition-site-visibility";
 import { NextRequest, NextResponse } from "next/server";
 import { getSupabaseAdmin } from "@/lib/income-supabase";
@@ -224,7 +225,7 @@ async function calculate(request: NextRequest, body: any = {}) {
   // Team rewards only need the current group's records in the selected year.
   // Previously these four reads loaded every advisor and every historical
   // contract, then discarded almost all rows in JavaScript.
-  const teamData = await cached(`team-reward:${groupName}:${year}`, 60_000, async () => {
+  const teamData = await cached(`team-reward:${await bc02CacheKey()}:${groupName}:${year}`, 60_000, async () => {
     const [allRevenue, fycRows, advisorProfiles, competitionPrograms, rosterCount] = await Promise.all([
       readAll((from, to) => supabase.from("revenue_records").select("*").eq("group_name", groupName)
         .neq("data_month", "2099-01-01").gte("paid_date", `${year}-01-01`).lte("paid_date", `${year}-12-31`).order("paid_date").range(from, to)),

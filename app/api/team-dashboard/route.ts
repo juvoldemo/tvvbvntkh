@@ -1,3 +1,4 @@
+import { bc02CacheKey } from "@/lib/bc02";
 import { getAdvisorAvatars, applyAdvisorAvatars } from "@/lib/advisor-avatars";
 import { NextRequest, NextResponse } from "next/server";
 import { getSupabaseAdmin } from "@/lib/income-supabase";
@@ -92,9 +93,9 @@ export async function GET(request: NextRequest) {
     const advisorCode = userCodeFromRequest(request);
     if (!advisorCode) return NextResponse.json({ error: "Chưa đăng nhập." }, { status: 401 });
     const requestedMonth = request.nextUrl.searchParams.get("month") || new Date().toISOString().slice(0, 7);
-    const cacheKey = `${advisorCode}:${requestedMonth}`;
+    const cacheKey = `${await bc02CacheKey()}:${advisorCode}:${requestedMonth}`;
     const cached = responseCache.get(cacheKey);
-    if (cached && cached.expiresAt > Date.now()) return NextResponse.json(cached.payload, { headers: { "Cache-Control": "private, max-age=20", "X-Data-Cache": "HIT" } });
+    if (cached && cached.expiresAt > Date.now()) return NextResponse.json(cached.payload, { headers: { "Cache-Control": "private, no-store", "X-Data-Cache": "HIT" } });
 
     const supabase = getSupabaseAdmin();
     const { data: profile, error: profileError } = await supabase
@@ -328,7 +329,7 @@ export async function GET(request: NextRequest) {
         .reduce((sum: number, row: any) => sum + (Number(row.afyp) || 0), 0)
     };
     responseCache.set(cacheKey, { expiresAt: Date.now() + 30_000, payload });
-    return NextResponse.json(payload, { headers: { "Cache-Control": "private, max-age=20", "X-Data-Cache": "MISS" } });
+    return NextResponse.json(payload, { headers: { "Cache-Control": "private, no-store", "X-Data-Cache": "MISS" } });
   } catch (error) {
     return NextResponse.json({ error: error instanceof Error ? error.message : "Không tải được dữ liệu nhóm." }, { status: 500 });
   }
