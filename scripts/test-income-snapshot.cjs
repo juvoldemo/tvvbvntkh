@@ -27,7 +27,9 @@ const revision=()=> 'generation-'+randomUUID()
  assert.notDeepEqual(a,await read('A'));await read('B');await refresh(next);assert.equal(calls,count)
  await db.from('authorized_users').select('id');await db.from('authorized_users').select('id');assert.equal(calls,count+2)
  for(batch of [2,3]){
-  now+=6000
+  now+=14_999
+  assert.equal((await read('A'))[0].batch,batch-1)
+  now+=1
   const updated=await read('A')
   assert.equal(updated[0].batch,batch)
   assert.deepEqual(await read('A'),updated)
@@ -35,7 +37,7 @@ const revision=()=> 'generation-'+randomUUID()
  const cached=await read('A')
  now+=301000
  assert.notDeepEqual(await read('A'),cached)
- historyDown=true;now+=6000
+ historyDown=true;now+=15_000
  assert.notDeepEqual(await read('A'),await read('A'))
  for(const f of fs.readdirSync(root+'/queries'))assert(!fs.readFileSync(root+'/queries/'+f,'utf8').includes('mock-service'))
  console.log('PASS: isolation, concurrency, refresh, rollback, live auth, successive uploads, expiry, history outage')

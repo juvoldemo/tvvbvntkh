@@ -24,9 +24,9 @@ export function useBc02(signedIn: boolean) {
         if (!res.ok) throw new Error("BC02 history unavailable");
         const next: Upload & { ageMs: number } = await res.json();
         if (stopped) return;
-        // Let all instances expire their five-second marker and coalesce paired month uploads.
-        if (next.ageMs >= 0 && next.ageMs < 7000) return;
-        if (failed || (previous ? previous !== next.revision : next.ageMs <= performance.now() - started + 7000)) {
+        // Let all instances expire their 15-second marker and coalesce paired month uploads.
+        if (next.ageMs >= 0 && next.ageMs < 17_000) return;
+        if (failed || (previous ? previous !== next.revision : next.ageMs <= performance.now() - started + 17_000)) {
           setGeneration(value => value + 1);
         }
         failed = false;
@@ -39,7 +39,7 @@ export function useBc02(signedIn: boolean) {
       }
     };
     void check();
-    const timer = window.setInterval(check, 15000);
+    const timer = window.setInterval(check, 60_000);
     document.addEventListener("visibilitychange", check);
     window.addEventListener("online", check);
     window.addEventListener("bc02-retry", retry);
